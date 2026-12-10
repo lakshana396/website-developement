@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CSS + JS Triggered Animation</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      display: grid;
+      place-items: center;
+      min-height: 100vh;
+      margin: 0;
+      background: #f4f6fb;
+    }
+
+    .stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.25rem;
+    }
+
+    /* Target element */
+    .card {
+      width: 140px;
+      height: 140px;
+      border-radius: 20px;
+      background: #4f46e5;
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(79, 70, 229, 0.25);
+    }
+
+    /* CSS defines duration, timing function, and keyframes */
+    .bounce-active {
+      animation-name: popBounce;
+      animation-duration: 0.6s;
+      animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+      animation-fill-mode: both;
+    }
+
+    @keyframes popBounce {
+      0% {
+        transform: scale(1) translateY(0);
+      }
+      45% {
+        transform: scale(1.12) translateY(-24px);
+      }
+      100% {
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .controls {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    input, button {
+      padding: 0.55rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      font-size: 0.95rem;
+    }
+
+    button {
+      background: #4f46e5;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #4338ca;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div id="box" class="card">Animate Me</div>
+
+    <div class="controls">
+      <input id="triggerInput" type="text" placeholder='Type "go" to trigger' />
+      <button id="triggerBtn" type="button">Trigger</button>
+    </div>
+  </div>
+
+  <script>
+    const box = document.getElementById("box");
+    const button = document.getElementById("triggerBtn");
+    const input = document.getElementById("triggerInput");
+
+    function triggerAnimation() {
+      // Restart cleanly if triggered mid-animation
+      box.classList.remove("bounce-active");
+      void box.offsetWidth; // Reflow trick to reset CSS animation
+      box.classList.add("bounce-active");
+    }
+
+    // User input 1: Button click
+    button.addEventListener("click", triggerAnimation);
+
+    // User input 2: Typing "go" (also works for external data/events)
+    input.addEventListener("input", (event) => {
+      if (event.target.value.trim().toLowerCase() === "go") {
+        triggerAnimation();
+        event.target.value = "";
+      }
+    });
+
+    // Clean up class after CSS animation finishes
+    box.addEventListener("animationend", () => {
+      box.classList.remove("bounce-active");
+    });
+
+    // Example: triggering from an external event or API response
+    // window.addEventListener("customServiceEvent", triggerAnimation);
+  </script>
+</body>
+</html>
