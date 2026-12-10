@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Registration Form</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    body {
+      background: #f4f6f9;
+      display: flex;
+      justify-content: center;
+      padding: 40px 16px;
+      margin: 0;
+    }
+    .form-card {
+      background: #ffffff;
+      padding: 28px;
+      border-radius: 10px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+      width: 100%;
+      max-width: 440px;
+    }
+    h2 {
+      margin-top: 0;
+      margin-bottom: 20px;
+      font-size: 1.4rem;
+      color: #1f2937;
+    }
+    .field {
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: #374151;
+    }
+    .radio-group {
+      display: flex;
+      gap: 16px;
+      padding-top: 4px;
+    }
+    .radio-group label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 400;
+      margin-bottom: 0;
+      cursor: pointer;
+    }
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 0.95rem;
+    }
+    textarea {
+      resize: vertical;
+      min-height: 75px;
+    }
+    input:focus,
+    textarea:focus {
+      outline: none;
+      border-color: #2563eb;
+    }
+    .error {
+      color: #dc2626;
+      font-size: 0.8rem;
+      margin-top: 4px;
+      min-height: 16px;
+    }
+    button {
+      width: 100%;
+      padding: 11px;
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+    button:hover {
+      background: #1d4ed8;
+    }
+    .success-banner {
+      display: none;
+      margin-top: 16px;
+      padding: 12px;
+      border-radius: 6px;
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="form-card">
+    <h2>User Details Form</h2>
+
+    <form id="userForm" novalidate>
+      <div class="field">
+        <label for="name">Full Name</label>
+        <input type="text" id="name" name="name" placeholder="Enter your full name" />
+        <div class="error" id="nameError"></div>
+      </div>
+
+      <div class="field">
+        <label>Gender</label>
+        <div class="radio-group">
+          <label><input type="radio" name="gender" value="Male" /> Male</label>
+          <label><input type="radio" name="gender" value="Female" /> Female</label>
+          <label><input type="radio" name="gender" value="Other" /> Other</label>
+        </div>
+        <div class="error" id="genderError"></div>
+      </div>
+
+      <div class="field">
+        <label for="address">Address</label>
+        <textarea id="address" name="address" placeholder="Enter your street address, city, and pin code"></textarea>
+        <div class="error" id="addressError"></div>
+      </div>
+
+      <div class="field">
+        <label for="email">Email ID</label>
+        <input type="email" id="email" name="email" placeholder="name@example.com" />
+        <div class="error" id="emailError"></div>
+      </div>
+
+      <div class="field">
+        <label for="phone">Phone Number</label>
+        <input type="tel" id="phone" name="phone" placeholder="10-digit mobile number" />
+        <div class="error" id="phoneError"></div>
+      </div>
+
+      <button type="submit">Submit</button>
+      <div class="success-banner" id="successBanner"></div>
+    </form>
+  </div>
+
+  <script>
+    const form = document.getElementById("userForm");
+    const nameInput = document.getElementById("name");
+    const addressInput = document.getElementById("address");
+    const emailInput = document.getElementById("email");
+    const phoneInput = document.getElementById("phone");
+    const successBanner = document.getElementById("successBanner");
+
+    const errors = {
+      name: document.getElementById("nameError"),
+      gender: document.getElementById("genderError"),
+      address: document.getElementById("addressError"),
+      email: document.getElementById("emailError"),
+      phone: document.getElementById("phoneError"),
+    };
+
+    function clearMessages() {
+      Object.values(errors).forEach((el) => (el.textContent = ""));
+      successBanner.style.display = "none";
+      successBanner.textContent = "";
+    }
+
+    function validateForm() {
+      clearMessages();
+      let isValid = true;
+
+      // 1. Name validation (at least 2 letters, letters/spaces/dots/hyphens only)
+      const nameValue = nameInput.value.trim();
+      if (!nameValue) {
+        errors.name.textContent = "Name is required.";
+        isValid = false;
+      } else if (!/^[A-Za-z.\s-]{2,}$/.test(nameValue)) {
+        errors.name.textContent = "Enter a valid name (letters only, minimum 2 characters).";
+        isValid = false;
+      }
+
+      // 2. Gender validation
+      const selectedGender = document.querySelector('input[name="gender"]:checked');
+      if (!selectedGender) {
+        errors.gender.textContent = "Please select a gender.";
+        isValid = false;
+      }
+
+      // 3. Address validation
+      const addressValue = addressInput.value.trim();
+      if (!addressValue) {
+        errors.address.textContent = "Address is required.";
+        isValid = false;
+      } else if (addressValue.length < 10) {
+        errors.address.textContent = "Please enter a complete address (at least 10 characters).";
+        isValid = false;
+      }
+
+      // 4. Email ID validation
+      const emailValue = emailInput.value.trim();
+      const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+      if (!emailValue) {
+        errors.email.textContent = "Email ID is required.";
+        isValid = false;
+      } else if (!emailPattern.test(emailValue)) {
+        errors.email.textContent = "Enter a valid email address (e.g., user@domain.com).";
+        isValid = false;
+      }
+
+      // 5. Phone number validation (strips spaces/dashes, checks 10 digits)
+      const cleanedPhone = phoneInput.value.replace(/[\s-]/g, "");
+      if (!cleanedPhone) {
+        errors.phone.textContent = "Phone number is required.";
+        isValid = false;
+      } else if (!/^\d{10}$/.test(cleanedPhone)) {
+        errors.phone.textContent = "Enter a valid 10-digit phone number.";
+        isValid = false;
+      }
+
+      return {
+        isValid,
+        data: {
+          name: nameValue,
+          gender: selectedGender ? selectedGender.value : "",
+          address: addressValue,
+          email: emailValue,
+          phone: cleanedPhone,
+        },
+      };
+    }
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault(); // Stop default submission until validated
+
+      const { isValid, data } = validateForm();
+
+      if (isValid) {
+        console.log("Validated Form Data:", data);
+        successBanner.style.display = "block";
+        successBanner.textContent = `Form validated successfully for ${data.name} (${data.gender}).`;
+
+        // To send to a server after validation, use form.submit() or fetch() here
+        // form.submit();
+      }
+    });
+  </script>
+</body>
+</html>
